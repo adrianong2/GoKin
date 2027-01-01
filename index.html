@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KinWay — SGD MVP</title>
+  <style>
+    :root {
+      --teal: #0d6e66;
+      --teal-dark: #09534d;
+      --teal-soft: #e6f3f2;
+      --bg: #f4f7f7;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: var(--teal);
+      color: #fff;
+      padding: 18px 16px 22px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: -0.02em;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .verified {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--teal-dark);
+      padding: 5px;
+      border-radius: 14px;
+    }
+
+    .segmented button {
+      border: 0;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: #fff;
+    }
+
+    .segmented button.active {
+      background: #fff;
+      color: var(--teal);
+    }
+
+    main {
+      padding: 22px 16px 48px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      min-width: 200px;
+    }
+
+    .btn-primary {
+      border: 0;
+      background: var(--teal);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--teal-dark);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .mode-pill {
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .route {
+      margin: 10px 0 6px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .note {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .person {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .price {
+      text-align: right;
+      font-weight: 800;
+      color: var(--teal);
+      margin-bottom: 6px;
+    }
+
+    .btn-small {
+      border: 0;
+      background: var(--teal);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty {
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 36px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 440px;
+      padding: 22px;
+    }
+
+    .modal h2 {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="top-bar">
+        <div class="brand">
+          <span style="font-size:1.6rem;">🧭</span>
+          <h1>KinWay</h1>
+          <span class="badge">SGD MVP</span>
+        </div>
+        <div class="verified">Verified Member ✓</div>
+      </div>
+
+      <div class="segmented" role="tablist">
+        <button id="tab-earn" class="active" onclick="setTab('earn')">Earn as Companion</button>
+        <button id="tab-find" onclick="setTab('find')">Find a Companion</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <div class="chips" id="mode-chips">
+        <button class="chip active" data-mode="All" onclick="setMode('All')">All Modes</button>
+        <button class="chip" data-mode="Air" onclick="setMode('Air')">✈️ Air</button>
+        <button class="chip" data-mode="Train" onclick="setMode('Train')">🚆 Train</button>
+        <button class="chip" data-mode="Sea" onclick="setMode('Sea')">🚢 Sea</button>
+      </div>
+
+      <div class="actions">
+        <input
+          id="search-input"
+          class="search"
+          type="text"
+          placeholder="Search route or city..."
+          oninput="render()"
+        />
+        <button class="btn-primary" onclick="openModal()">+ Post Trip</button>
+      </div>
+    </div>
+
+    <div id="listings"></div>
+  </main>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h2 id="modal-title">Post a Trip</h2>
+      <form onsubmit="submitTrip(event)">
+        <div class="field">
+          <label for="mode">Transport Mode</label>
+          <select id="mode">
+            <option value="Air">Air</option>
+            <option value="Train">Train</option>
+            <option value="Sea">Sea</option>
+          </select>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="origin">Origin</label>
+            <input id="origin" required placeholder="e.g. SIN" />
+          </div>
+          <div class="field">
+            <label for="destination">Destination</label>
+            <input id="destination" required placeholder="e.g. KUL" />
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="date">Date</label>
+            <input id="date" type="date" required />
+          </div>
+          <div class="field">
+            <label for="amount">Amount (SGD)</label>
+            <input id="amount" type="number" min="1" required placeholder="40" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="note">Note</label>
+          <textarea id="note" rows="2" placeholder="Luggage help, meeting point, etc."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn-primary">Publish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "kinway_listings_v1";
+
+    const DEFAULT_LISTINGS = [
+      { id: 1, tab: "earn", mode: "Air", origin: "Singapore (SIN)", destination: "Kuala Lumpur (KUL)", date: "2027-01-05", name: "Mdm. Tan Mei Ling", rating: 4.9, amount: 45, note: "Need help with check-in and boarding gate." },
+      { id: 2, tab: "earn", mode: "Train", origin: "Woodlands CIQ", destination: "JB Sentral", date: "2027-01-07", name: "Arjun Nair", rating: 4.8, amount: 20, note: "Evening KTM Shuttle crossing, light luggage." },
+      { id: 3, tab: "earn", mode: "Sea", origin: "HarbourFront", destination: "Batam Centre", date: "2027-01-10", name: "Siti Rahmah", rating: 5.0, amount: 35, note: "First solo ferry trip, company appreciated." },
+      { id: 4, tab: "find", mode: "Air", origin: "Singapore (SIN)", destination: "Bangkok (BKK)", date: "2027-01-06", name: "Daniel Koh", rating: 4.9, amount: 50, note: "Frequent flyer; happy to assist elderly or solo flyers." },
+      { id: 5, tab: "find", mode: "Train", origin: "Woodlands CIQ", destination: "JB Sentral", date: "2027-01-08", name: "Priya Menon", rating: 4.7, amount: 15, note: "Weekly commuter familiar with CIQ queues." },
+      { id: 6, tab: "find", mode: "Sea", origin: "Tanah Merah Ferry", destination: "Bintan", date: "2027-01-12", name: "Wei Jie Lim", rating: 4.8, amount: 30, note: "Weekend trip; can help with bags." }
+    ];
+
+    let activeTab = "earn";
+    let activeMode = "All";
+    let listings = loadListings();
+
+    function loadListings() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : DEFAULT_LISTINGS;
+      } catch {
+        return DEFAULT_LISTINGS;
+      }
+    }
+
+    function saveListings() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(listings));
+    }
+
+    function setTab(tab) {
+      activeTab = tab;
+      document.getElementById("tab-earn").classList.toggle("active", tab === "earn");
+      document.getElementById("tab-find").classList.toggle("active", tab === "find");
+      render();
+    }
+
+    function setMode(mode) {
+      activeMode = mode;
+      document.querySelectorAll("#mode-chips .chip").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+      });
+      render();
+    }
+
+    function modeIcon(mode) {
+      if (mode === "Air") return "✈️";
+      if (mode === "Train") return "🚆";
+      return "🚢";
+    }
+
+    function render() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const container = document.getElementById("listings");
+
+      const items = listings.filter((item) => {
+        const tabOk = item.tab === activeTab;
+        const modeOk = activeMode === "All" || item.mode === activeMode;
+        const searchOk =
+          !q ||
+          item.origin.toLowerCase().includes(q) ||
+          item.destination.toLowerCase().includes(q) ||
+          item.name.toLowerCase().includes(q);
+        return tabOk && modeOk && searchOk;
+      });
+
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="empty">
+            <p>No matching trips found.</p>
+            <button class="btn-ghost" onclick="resetFilters()">Clear filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      const ctaLabel = activeTab === "earn" ? "Offer Help" : "Request";
+
+      container.innerHTML = `
+        <div class="grid">
+          ${items.map((item) => `
+            <article class="card">
+              <div>
+                <div class="card-top">
+                  <span class="mode-pill">${modeIcon(item.mode)} ${item.mode}</span>
+                  <span>${item.date}</span>
+                </div>
+                <div class="route">${escapeHtml(item.origin)} → ${escapeHtml(item.destination)}</div>
+                <p class="note">${escapeHtml(item.note || "")}</p>
+              </div>
+              <div class="card-bottom">
+                <div>
+                  <div class="person">${escapeHtml(item.name)}</div>
+                  <div class="meta">★ ${Number(item.rating).toFixed(1)} · Verified</div>
+                </div>
+                <div>
+                  <div class="price">SGD ${Number(item.amount)}</div>
+                  <button class="btn-small" onclick="alert('${ctaLabel} sent to ${escapeHtml(item.name)}!')">${ctaLabel}</button>
+                </div>
+              </div>
+            </article>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function resetFilters() {
+      activeMode = "All";
+      document.getElementById("search-input").value = "";
+      setMode("All");
+    }
+
+    function openModal() {
+      document.getElementById("modal-title").textContent =
+        activeTab === "earn" ? "Post a Traveler Request" : "Post Companion Availability";
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modal").classList.remove("open");
+    }
+
+    function submitTrip(e) {
+      e.preventDefault();
+      const newTrip = {
+        id: Date.now(),
+        tab: activeTab,
+        mode: document.getElementById("mode").value,
+        origin: document.getElementById("origin").value.trim(),
+        destination: document.getElementById("destination").value.trim(),
+        date: document.getElementById("date").value,
+        name: "You (Verified)",
+        rating: 5.0,
+        amount: Number(document.getElementById("amount").value),
+        note: document.getElementById("note").value.trim() || "Looking forward to travelling together."
+      };
+
+      listings.unshift(newTrip);
+      saveListings();
+      e.target.reset();
+      closeModal();
+      render();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    render();
+  </script>
+</body>
+</html>
